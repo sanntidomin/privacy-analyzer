@@ -5,11 +5,16 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "privacy-analyzer"
 version = "0.1.0"
-author = "Santiago Domínguez"
 description = "Escáner local de datos sensibles en código fuente (SAST offline)."
 readme = "README.md"
-license = { file = "LICENSE" }
+
+authors = [
+    { name = "Santiago Domínguez" }
+]
+
+license = { text = "MIT" }
 requires-python = ">=3.9"
+
 dependencies = [
     "typer",
     "jinja2",
@@ -22,3 +27,9 @@ Repository = "https://github.com/sanntidomin/privacy-analyzer"
 
 [project.scripts]
 privacy-analyzer = "privacy_analyzer.cli:main"
+
+[tool.setuptools.packages]
+find = {}
+
+[tool.setuptools.package-data]
+privacy_analyzer = ["detector/patterns.yaml", "templates/*.html"]

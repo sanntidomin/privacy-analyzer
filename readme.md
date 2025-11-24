@@ -1,169 +1,116 @@
-# Privacy Analyzer  
-**Escáner de datos sensibles en código — 100% local y sin uso de APIs**
+# Privacy Analyzer
 
-Privacy Analyzer es una herramienta de análisis estático (SAST) diseñada para detectar información sensible dentro de repositorios de código. Todo el procesamiento se realiza de manera local, sin conexiones externas y sin enviar datos a terceros.
+Privacy Analyzer is a 100% local static analysis tool designed to detect sensitive data accidentally exposed in source code. It scans directories, analyzes files, and identifies potential leaks such as credentials, tokens, emails, DNI/CUIT numbers, high‑entropy secrets, IPs, and more.
 
-El objetivo del proyecto es ofrecer una solución simple, rápida y confiable para prevenir la exposición de credenciales, secretos y datos personales antes de subir cambios a un repositorio.
+The tool performs offline analysis and produces a detailed SAST-style report.
 
----
+## Features
 
-## Características principales
+- Full local offline scanning (no APIs, no external calls)
+- Detects:
+  - Emails
+  - DNI / CUIT (Argentina)
+  - JWT tokens
+  - API keys (OpenAI, GitHub, etc.)
+  - Hardcoded passwords
+  - Private IP addresses
+  - High entropy strings (probable secrets)
+- Supports common file types:
+  `.py`, `.js`, `.ts`, `.json`, `.env`, `.yaml`, `.yml`
+- Clean HTML/Markdown/JSON output
+- CLI-friendly
+- Easily extendable with custom regex rules
 
-- Escaneo completamente offline.  
-- Análisis recursivo de directorios.  
-- Detección por patrones (regex) y heurísticas.  
-- Detección por entropía (identificación de posibles secretos).  
-- Informe HTML visual y fácil de leer.  
-- Clasificación de severidad.  
-- Estructura modular para extender reglas y patrones.  
+## Installation
 
----
+Clone the repository:
 
-## ¿Qué tipos de datos detecta?
+```
+git clone https://github.com/sanntidomin/privacy-analyzer.git
+cd privacy-analyzer
+```
 
-Privacy Analyzer incluye reglas para identificar:
+Create a virtual environment (recommended):
 
-- Direcciones de correo electrónico.  
-- DNI o CUIT (Argentina).  
-- Claves API comunes (por ejemplo, sk-..., ghp_...).  
-- Tokens JWT.  
-- Contraseñas hardcodeadas.  
-- IPs privadas (rango 10.x.x.x, 172.16.x.x, 192.168.x.x).  
-- Cadenas de alta entropía (posibles secretos).  
+```
+python -m venv venv
+source venv/bin/activate        # Linux / macOS
+venv\Scripts\activate         # Windows
+```
 
-Las reglas se encuentran en:
-privacy_analyzer/detector/patterns.yaml
+Install the package locally:
 
+```
+pip install .
+```
 
-Pueden modificarse, ampliarse o personalizarse según las necesidades del proyecto.
+## Usage
 
----
+Run the analyzer on any directory:
 
-## Instalación
+```
+privacy-analyzer .
+```
 
-Privacy Analyzer utiliza `pyproject.toml` como archivo de configuración estándar. Para instalarlo localmente: pip install .
+Generate a custom output file:
 
+```
+privacy-analyzer . -o report.md
+```
 
-También es posible instalarlo en modo editable para desarrollo: pip install -e .
+Export report as JSON:
 
+```
+privacy-analyzer . --json report.json
+```
 
----
+## Project Structure
 
-## Uso
-
-Para ejecutar un análisis sobre un directorio:
- python -m privacy_analyzer scan <ruta>
-
- 
-Ejemplo:
-
-python -m privacy_analyzer scan .
-
-Tras finalizar el escaneo, se genera un informe HTML en la carpeta:
-
-output/report.html
-
-
-Este informe contiene:
-
-- Archivo escaneado  
-- Línea del hallazgo  
-- Tipo de dato detectado  
-- Severidad  
-- Recomendación para mitigación  
-
----
-
-## Estructura del proyecto
-
+```
 privacy_analyzer/
 │
-├── privacy_analyzer/
-│ ├── cli.py # CLI principal con Typer
-│ ├── scanner.py # Recorre directorios y selecciona archivos a analizar
-│ ├── report.py # Genera el reporte HTML
-│ ├── entropy.py # Cálculo de entropía de Shannon
-│ ├── detector/
-│ │ ├── matcher.py # Motor principal de detección
-│ │ ├── heuristics.py # Reglas complementarias
-│ │ ├── patterns.yaml # Patrones de detección editables
-│ │ └── init.py
-│ └── init.py
+├── cli.py               # Command-line interface
+├── scanner.py           # Directory walker & file selector
+├── report.py            # Markdown/HTML/JSON report generator
+├── entropy.py           # Shannon entropy calculator
 │
-├── templates/
-│ └── report.html # Plantilla del reporte (Jinja2)
+├── detector/
+│   ├── matcher.py       # Regex + entropy matching
+│   ├── heuristics.py    # Future heuristic detectors
+│   └── patterns.yaml    # Editable detection rules
 │
-├── tests/
-│ ├── test_entropy.py # Pruebas unitarias
-│ └── sample_code/
-│ └── bad_credentials.py
-│
-├── output/ # Reportes generados (ignorado por Git)
-├── README.md
-├── LICENSE
-├── requirements.txt
-└── pyproject.toml
+templates/
+│   └── report.html      # HTML report template
+```
 
+## Extending the Tool
 
----
+You can add new detection rules by editing:
 
-## Cómo funciona internamente
+```
+privacy_analyzer/detector/patterns.yaml
+```
 
-### 1. Scanner  
-Recorre el sistema de archivos, excluye directorios irrelevantes (por ejemplo, `.git`, `node_modules`) y selecciona únicamente archivos compatibles para análisis: `.py`, `.js`, `.ts`, `.env`, `.yaml`, etc.
+Example rule:
 
-### 2. Matcher  
-Aplica patrones definidos en `patterns.yaml`, heurísticas adicionales y un cálculo de entropía para detectar posibles secretos.
+```yaml
+password:
+  name: "Hardcoded Password"
+  regex: "(password\s*=\s*['\"]\w+['\"])"
+  severity: "high"
+  suggestion: "Use environment variables instead of hardcoding passwords."
+```
 
-Cada hallazgo se normaliza en una estructura uniforme que incluye:
+## Testing
 
-- Tipo de hallazgo  
-- Severidad  
-- Línea y contenido relevante  
-- Recomendación  
-- Patrón que lo disparó  
+Run test suite:
 
-### 3. Report Generator  
-Genera un informe estructurado utilizando Jinja2, con formato pensado para equipos de desarrollo y seguridad.
+```
+pytest
+```
 
----
+## License
 
-## Extensión y personalización
+This project is licensed under the MIT License.
 
-Es sencillo:
-
-- Agregar nuevos patrones en `patterns.yaml`.  
-- Crear nuevas heurísticas.  
-- Ajustar niveles de severidad.  
-- Modificar la plantilla HTML del reporte.  
-- Integrar nuevos formatos de salida.  
-
----
-
-## Roadmap
-
-- Exportación CSV / JSON.  
-- Integración como hook de pre-commit.  
-- Módulo de exclusión por patrones (similar a .gitignore).  
-- Reglas personalizadas por usuario.  
-
----
-
-## Contribuciones
-
-Las contribuciones son bienvenidas mediante Pull Requests.
-
----
-
-## Licencia
-
-Este proyecto está disponible bajo la licencia MIT.  
-El archivo `LICENSE` se encuentra en la raíz del repositorio.
-
-
-
-
-
-
-
-
+© 2025 Santiago Domínguez

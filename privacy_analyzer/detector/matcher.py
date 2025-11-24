@@ -6,14 +6,24 @@ from ..entropy import shannon_entropy
 
 def load_patterns():
     """
-    Carga patterns.yaml y devuelve las reglas como lista.
+    Carga patterns.yaml y devuelve siempre una lista de reglas.
     """
     import os
     base = os.path.dirname(__file__)
     path = os.path.join(base, "patterns.yaml")
 
     with open(path, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f) or []
+        data = yaml.safe_load(f) or {}
+
+    # Si el YAML contiene "rules: [...]"
+    if isinstance(data, dict) and "rules" in data:
+        return data["rules"]
+
+    # Si el YAML ya es una lista
+    if isinstance(data, list):
+        return data
+
+    return []
 
 
 def analyze_line(line: str, line_number: int, patterns: list):
@@ -23,7 +33,7 @@ def analyze_line(line: str, line_number: int, patterns: list):
     issues = []
 
     for rule in patterns:
-        rule_name = rule.get("name")
+        rule_name = rule.get("name", rule.get("rule_id", "Unknown"))
         regex = rule.get("regex")
         severity = rule.get("severity", "medium")
 
@@ -39,10 +49,10 @@ def analyze_line(line: str, line_number: int, patterns: list):
                 "severity": severity
             })
 
-    # Detección de alta entropía (valores sospechosos)
+    # Detección de alta entropía
     words = re.findall(r"[A-Za-z0-9_\-]{16,}", line)
     for token in words:
-        if shannon_entropy(token) >= 4.0:   # umbral razonable
+        if shannon_entropy(token) >= 4.0:
             issues.append({
                 "type": "High Entropy String",
                 "match": token,
@@ -55,7 +65,7 @@ def analyze_line(line: str, line_number: int, patterns: list):
 
 def match_patterns(file_path: str):
     """
-    Llama a analyze_line para cada línea del archivo.
+    Aplica las reglas a cada línea del archivo.
     """
     issues = []
     patterns = load_patterns()

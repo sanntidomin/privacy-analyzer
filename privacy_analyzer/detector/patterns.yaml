@@ -1,29 +1,37 @@
-email:
-  regex: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"
-  severity: "medium"
-  suggestion: "Reemplaza o elimina emails personales."
+rules:
 
-dni_cuit:
-  regex: "\\b(\\d{2}-\\d{8}-\\d)\\b|\\b(\\d{7,8})\\b"
-  severity: "high"
-  suggestion: "No incluyas DNI o números identificatorios en el código."
+  - rule_id: EMAIL
+    name: "Email Address"
+    regex: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"
+    severity: "medium"
+    suggestion: "Reemplaza o elimina emails personales."
 
-jwt:
-  regex: "eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+"
-  severity: "high"
-  suggestion: "Revoca el token JWT y utiliza variables de entorno."
+  - rule_id: DNI_CUIT
+    name: "Documento Argentino"
+    regex: "\\b(\\d{2}-\\d{8}-\\d)\\b|\\b(\\d{7,8})\\b"
+    severity: "high"
+    suggestion: "No incluyas DNI o números identificatorios en el código."
 
-github_token:
-  regex: "ghp_[A-Za-z0-9]{36}"
-  severity: "high"
-  suggestion: "Revoca el token y crea uno nuevo."
+  - rule_id: JWT
+    name: "JWT Token"
+    regex: "eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+"
+    severity: "high"
+    suggestion: "Revoca el token JWT y utiliza variables de entorno."
 
-openai_key:
-  regex: "sk-[A-Za-z0-9]{20,}"
-  severity: "high"
-  suggestion: "Nunca subas claves de API al repositorio."
+  - rule_id: GITHUB_TOKEN
+    name: "GitHub PAT"
+    regex: "ghp_[A-Za-z0-9]{36}"
+    severity: "high"
+    suggestion: "Revoca el token y crea uno nuevo."
 
-ip_private:
-  regex: "\\b(192\\.168\\.[0-9]{1,3}\\.[0-9]{1,3}|10\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3})\\b"
-  severity: "low"
-  suggestion: "Considera reemplazar IP privada por variables configurables."
+  - rule_id: OPENAI_KEY
+    name: "OpenAI Secret Key"
+    regex: "sk-[A-Za-z0-9]{20,}"
+    severity: "high"
+    suggestion: "Nunca subas claves de API al repositorio."
+
+  - rule_id: PRIVATE_IP
+    name: "Private IP Address"
+    regex: "\\b(192\\.168\\.[0-9]{1,3}\\.[0-9]{1,3}|10\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3})\\b"
+    severity: "low"
+    suggestion: "Considera reemplazar IP privada por variables configurables."
